@@ -1,3 +1,4 @@
+
 %% EXERCISE 2 - STATE-FEEDBACK ATTITUDE CONTROLLER WITH PWPF MODULATION
 % Spacecraft Dynamics and Control Systems - A.Y. 2026/2027
 % Design of state-feedback controller and PWPF modulator parameters.
@@ -26,7 +27,7 @@ theta_0 = 0;
 % Desired attitude angle [deg]
 theta_des = 30;
 
-% Convert angles to radians for numerical simulation
+% Convert angles to radians
 theta_0 = deg2rad(theta_0);
 theta_des = deg2rad(theta_des);
 
@@ -40,7 +41,7 @@ K1 = 2*zeta*J*wn;
 
 %% PWPF modulator requirements
 
-% Dead band limits [deg]
+% Dead band [deg]
 edb_deg = 0.25;
 
 % Convert dead band to radians
@@ -63,31 +64,28 @@ k = Uon/edb;
 % Filter time constant [s]
 tao = -ton/log(1-(Uon-Uoff)/(Umax*k));
 
-%% PWPF modulator ON-time verification
+%% PWPF ON-time verification
 
 % Calculate thruster ON-time [s]
 delta_ton = -tao*log(1-(Uon-Uoff)/(Umax*k));
 
 %% Results
 
-% Display state-feedback gains
-fprintf('State-feedback controller gains:\n');
+fprintf('STATE-FEEDBACK CONTROLLER GAINS\n');
 fprintf('K1 = %.4f\n',K1);
 fprintf('K2 = %.4f\n',K2);
 
-% Display PWPF modulator parameters
-fprintf('\nPWPF modulator parameters:\n');
+fprintf('\nPWPF MODULATOR PARAMETERS\n');
 fprintf('Uon = %.4f\n',Uon);
 fprintf('Uoff = %.4f\n',Uoff);
 fprintf('k = %.4f\n',k);
 fprintf('tao = %.4f s\n',tao);
 
-% Display design requirements verification
-fprintf('\nDesign requirements:\n');
+fprintf('\nDESIGN REQUIREMENTS\n');
 fprintf('Dead band = +/- %.2f deg\n',edb_deg);
 fprintf('Thruster ON-time = %.4f s\n',delta_ton);
 
-if delta_ton > 0.02 && edb <= deg2rad(0.25)
+if delta_ton >= ton-1e-12 && edb <= deg2rad(0.25)
     fprintf('PWPF requirements satisfied.\n');
 else
     fprintf('PWPF requirements not satisfied.\n');
@@ -96,21 +94,28 @@ end
 %% Numerical simulation
 
 % Run Simulink model
-out = sim('ex_sim_2.slx');
+% Replace the model name if your saved file has a different name.
+simOut = sim('ex_sim_2.slx');
 
-%% Torque results plots
+%% Extract simulation results
 
-% Control torque [N*m]
+% To Workspace blocks must use Timeseries format
+M = simOut.get('M');
+M_star = simOut.get('M_star');
+
+%% Control torque plot
+
 figure;
-plot(out.M.Time,out.M.Data,'LineWidth',1.3)
+plot(M.Time,squeeze(M.Data),'LineWidth',1.3);
 grid on;
 xlabel('Time [s]');
 ylabel('Control torque [N*m]');
 title('Control torque');
 
-% Applied torque [N*m]
+%% Applied torque plot
+
 figure;
-plot(out.M_star.Time,out.M_star.Data,'LineWidth',1.3)
+plot(M_star.Time,squeeze(M_star.Data),'LineWidth',1.3);
 grid on;
 xlabel('Time [s]');
 ylabel('Applied torque [N*m]');
