@@ -4,8 +4,10 @@
 % MATLAB reference model for the later Simulink implementation.
 % Course conventions:
 %   - scalar-first quaternion q = [q0 q1 q2 q3]'
-%   - Euler angles [phi theta psi] in 3-2-1 (ZYX) sequence
-%   - B = [0; -J^(-1)] as specified in the assignment
+%   - Euler angles [phi theta psi] with the conversion formulas of slide 7
+%     (they are NOT the 3-2-1 formulas used in the project slides)
+%   - B = [0; -J^(-1)], input = wheel motor torque (slide 9 uses +J^(-1),
+%     input = torque on the spacecraft: same control law, opposite sign of K)
 %   - wheel motor torque is positive along the wheel spin axis;
 %     the corresponding reaction torque on the spacecraft is negative.
 %
@@ -49,8 +51,8 @@ disturbancePhase = pi*[1/4; 3/4; 1/2];
 
 %% 2. INITIAL CONDITIONS
 
-q0 = euler321_to_quat(theta0);     % Scalar-first quaternion
-assert(norm(quat_to_euler321(q0) - theta0) < 1e-12, ...
+q0 = euler_to_quat(theta0);     % Scalar-first quaternion
+assert(norm(quat_to_euler(q0) - theta0) < 1e-12, ...
     'Euler/quaternion conversion round-trip failed.');
 hWheel0 = zeros(4,1);              % Wheel rotor angular momentum [kg m^2/s]
 tauWheelAct0 = zeros(4,1);         % Actual wheel motor torque [N m]
@@ -68,10 +70,11 @@ B = [zeros(3);
      -J_inv];
 
 % Initial Bryson-rule weights.
-% State scales: initial attitude magnitude per axis and a chosen rate scale.
+% State scales: largest initial attitude angle (same on the three axes) and
+% a chosen rate scale. With [40 30 20] deg, wheels 1 and 4 reach hMax.
 % Input scales: approximate maximum body-axis torque available from the
 % four-wheel pyramid when each wheel is limited to +/- tauMax.
-angleScale = deg2rad([40; 30; 20]);
+angleScale = deg2rad([40; 40; 40]);
 rateScale = [0.01; 0.01; 0.01];     % Initial tuning choice [rad/s]
 bodyTorqueScale = [2*cos(beta)*tauMax;
                    2*cos(beta)*tauMax;
@@ -171,7 +174,7 @@ for k = 1:N
                             tauMax, hMax, tauAct, disturbanceBias, ...
                             disturbanceAmp, disturbanceFreq, disturbancePhase);
 
-    thetaLog(k,:) = quat_to_euler321(xk(1:4))';
+    thetaLog(k,:) = quat_to_euler(xk(1:4))';
     omegaLog(k,:) = xk(5:7)';
     tauCmdLog(k,:) = out.tauBodyCommand';
     tauWheelCmdLog(k,:) = out.tauWheelCommand';
@@ -289,7 +292,7 @@ function [dx, out] = ex3_dynamics(t, x, J, J_inv, K, Z, Z_pinv, ...
     hWheel = x(12:15);
 
     % LQR state: Euler-angle error and body-rate error.
-    theta = quat_to_euler321(q);
+    theta = quat_to_euler(q);
     xLQR = [theta; omega];
 
     % LQR command: equivalent wheel-motor torque in body axes.
@@ -333,7 +336,7 @@ function [dx, out] = ex3_dynamics(t, x, J, J_inv, K, Z, Z_pinv, ...
     end
 end
 
-function q = euler321_to_quat(theta)
+function q = euler_to_quat(theta)
     phi = theta(1);
     th  = theta(2);
     psi = theta(3);
@@ -342,23 +345,23 @@ function q = euler321_to_quat(theta)
     c2 = cos(th/2);  s2 = sin(th/2);
     c3 = cos(psi/2); s3 = sin(psi/2);
 
-    q = [c1*c2*c3 + s1*s2*s3;
-         s1*c2*c3 - c1*s2*s3;
-         c1*s2*c3 + s1*c2*s3;
-         c1*c2*s3 - s1*s2*c3];
+    q = [c1*c2*c3 - s1*s2*s3;
+         s1*c2*c3 + c1*s2*s3;
+         c1*s2*c3 - s1*c2*s3;
+         c1*c2*s3 + s1*s2*c3];
     q = q/norm(q);
 end
 
-function theta = quat_to_euler321(q)
+function theta = quat_to_euler(q)
     q = q/norm(q);
     q0 = q(1); q1 = q(2); q2 = q(3); q3 = q(4);
 
-    phi = atan2(2*(q0*q1 + q2*q3), ...
+    phi = atan2(2*(q0*q1 - q2*q3), ...
                 q0^2 - q1^2 - q2^2 + q3^2);
-    sTheta = 2*(q0*q2 - q1*q3);
+    sTheta = 2*(q0*q2 + q1*q3);
     sTheta = min(max(sTheta, -1), 1);
     theta = asin(sTheta);
-    psi = atan2(2*(q0*q3 + q1*q2), ...
+    psi = atan2(2*(q0*q3 - q1*q2), ...
                 q0^2 + q1^2 - q2^2 - q3^2);
 
     theta = [phi; theta; psi];
