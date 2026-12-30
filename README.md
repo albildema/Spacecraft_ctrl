@@ -10,27 +10,19 @@ This repository contains a collection of spacecraft dynamics, attitude determina
 |---|---|---|
 | Exercise 1 | Rigid-Body Dynamics with Quaternions | Completed |
 | Exercise 2 | State-Feedback Attitude Controller with PWPF Modulation | Completed |
-| Exercise 3 | To be added | In progress |
+| Exercise 3 | LQR Attitude Control with Reaction Wheels | Completed |
 | Exercise 4 | To be added | In progress |
 
 ## Repository Structure
 
 ```text
-Spacecraft-Dynamics-and-Control/
+Spacecraft_ctrl/
 │
 ├── README.md
-│
-├── ex_1.m
-├── ex_sim_1.slx
-│
-├── ex_2.m
-├── ex_sim_2.slx
-│
-├── ex_3.m          (In progress)
-├── ex_sim_3.slx    (In progress)
-│
-├── ex_4.m          (In progress)
-└── ex_sim_4.slx    (In progress)
+├── Exercise_1/   ex_1.m, ex_sim_1.slx
+├── Exercise_2/   ex_2.m, ex_sim_2.slx
+├── Exercise_3/   ex_3.m, ex_sim_3.slx
+└── Exercise_4/   (In progress)
 ```
 
 ## Exercise 1 — Rigid-Body Dynamics with Quaternions
@@ -96,11 +88,14 @@ The exercise includes:
 
 The designed PWPF parameters satisfy the specified dead-band and minimum thruster on-time requirements.
 
-## Exercise 3 — In Progress
+## Exercise 3 — LQR Attitude Control with Reaction Wheels
 
-MATLAB and Simulink implementation currently under development.
+Attitude maneuver from `[40, -30, 20] deg` to zero with an LQR controller and four reaction wheels in pyramid configuration.
 
-The corresponding MATLAB script and Simulink model will be added upon completion.
+| Result | Value | Requirement |
+|---|---|---|
+| Steady-state error | `0.19 deg` | `0.5 deg` |
+| Maximum wheel momentum | `0.083 kg·m²/s` | `0.12 kg·m²/s` |
 
 ## Exercise 4 — In Progress
 
@@ -116,17 +111,19 @@ The corresponding MATLAB script and Simulink model will be added upon completion
 ## How to Run
 
 1. Clone or download this repository.
-2. Open MATLAB and set the repository folder as the current working directory.
+2. Open MATLAB and set the folder of the exercise as the current working directory.
 3. Run the MATLAB script corresponding to the desired exercise:
    - `ex_1.m`
    - `ex_2.m`
-4. Alternatively, open the corresponding Simulink model directly:
+   - `ex_3.m`
+4. After running the script, the corresponding Simulink model can be opened:
    - `ex_sim_1.slx`
    - `ex_sim_2.slx`
+   - `ex_sim_3.slx`
 
 The MATLAB scripts initialize the simulation parameters, calculate the required controller or model parameters, and execute the corresponding Simulink models where applicable.
 
-Exercises 3 and 4 will become available once their implementations are completed.
+Exercise 4 will become available once its implementation is completed.
 
 Make sure all required files are available in the MATLAB path before running the simulations.
 
@@ -136,7 +133,7 @@ The simulations are used to evaluate spacecraft dynamics and control-system perf
 
 - **Exercise 1:** Angular velocity, quaternion evolution, quaternion error, angular momentum and rotational kinetic energy.
 - **Exercise 2:** Control torque, applied torque, attitude angle and angular velocity, including the comparison between ideal and PWPF-modulated control.
-- **Exercise 3:** Results to be added.
+- **Exercise 3:** Euler angles, angular velocity, torque and angular momentum of the reaction wheels.
 - **Exercise 4:** Results to be added.
 
 ---

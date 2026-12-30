@@ -93,30 +93,35 @@ end
 
 %% Numerical simulation
 
-% Run Simulink model
-% Replace the model name if your saved file has a different name.
-simOut = sim('ex_sim_2.slx');
+% Manual Switch: 1 = PWPF modulator, 0 = ideal saturation
+load_system('ex_sim_2');
 
-%% Extract simulation results
+set_param('ex_sim_2/Subsystem/Manual Switch','sw','0');
+ideal = sim('ex_sim_2');
 
-% To Workspace blocks must use Timeseries format
-M = simOut.get('M');
-M_star = simOut.get('M_star');
+set_param('ex_sim_2/Subsystem/Manual Switch','sw','1');
+pwpf = sim('ex_sim_2');
 
 %% Control torque plot
 
-figure;
-plot(M.Time,squeeze(M.Data),'LineWidth',1.3);
-grid on;
-xlabel('Time [s]');
-ylabel('Control torque [N*m]');
-title('Control torque');
+figure, plot(pwpf.M.Time,pwpf.M.Data,ideal.M.Time,ideal.M.Data,'LineWidth',1.3)
+grid on, xlabel('Time [s]'), ylabel('Control torque [N*m]')
+title('Control torque'), legend('PWPF','Ideal')
 
 %% Applied torque plot
 
-figure;
-plot(M_star.Time,squeeze(M_star.Data),'LineWidth',1.3);
-grid on;
-xlabel('Time [s]');
-ylabel('Applied torque [N*m]');
-title('Applied torque');
+figure, plot(pwpf.M_star.Time,pwpf.M_star.Data,ideal.M_star.Time,ideal.M_star.Data,'LineWidth',1.3)
+grid on, xlabel('Time [s]'), ylabel('Applied torque [N*m]')
+title('Applied torque'), legend('PWPF','Ideal')
+
+%% Attitude angle plot
+
+figure, plot(pwpf.theta.Time,rad2deg(pwpf.theta.Data),ideal.theta.Time,rad2deg(ideal.theta.Data),'LineWidth',1.3)
+grid on, xlabel('Time [s]'), ylabel('Angle [deg]')
+title('Attitude angle'), legend('PWPF','Ideal')
+
+%% Angular velocity plot
+
+figure, plot(pwpf.theta_dot.Time,rad2deg(pwpf.theta_dot.Data),ideal.theta_dot.Time,rad2deg(ideal.theta_dot.Data),'LineWidth',1.3)
+grid on, xlabel('Time [s]'), ylabel('Angular velocity [deg/s]')
+title('Angular velocity'), legend('PWPF','Ideal')

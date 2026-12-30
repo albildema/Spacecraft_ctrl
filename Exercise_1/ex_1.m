@@ -15,6 +15,7 @@ I = [10  0   0;
 
 % External torque in body frame [N*m]
 M_B = [0; 0; 0];
+M = M_B;      % used by ex_sim_1.slx
 
 % Initial angular velocity [rad/s]
 omega_B_0 = [0; 0.1; 0.2];
@@ -62,7 +63,7 @@ for k = 1:N
           qv(3)   0    -qv(1);
          -qv(2) qv(1)    0  ];
 
-    % Body-to-inertial rotation matrix
+    % Inertial-to-body rotation matrix
     L_BI(:,:,k) = (q0^2-qv'*qv)*eye(3) ...
                   + 2*qv*qv' - 2*q0*Q;
 end
@@ -81,7 +82,7 @@ h_B = (I*omega_B')';
 h_I = zeros(N,3);
 
 for k = 1:N
-    h_I(k,:) = (L_BI(:,:,k)*h_B(k,:)')';
+    h_I(k,:) = (L_BI(:,:,k)'*h_B(k,:)')';
 end
 
 % Angular momentum magnitude
